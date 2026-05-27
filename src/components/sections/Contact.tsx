@@ -127,7 +127,7 @@ export default function Contact() {
 
             {/* WhatsApp */}
             <a
-              href="https://wa.me/918076625841"
+              href="https://wa.me/"
               target="_blank"
               rel="noopener noreferrer"
               className="bg-[#0a0a0c]/60 border border-white/10 hover:border-white/20 p-5 rounded-2xl text-left flex flex-col justify-between h-32 group backdrop-blur-md transition-all duration-300"

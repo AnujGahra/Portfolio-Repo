@@ -1,215 +1,249 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code2, Server, Layout, Database, Settings } from "lucide-react";
 
-interface Skill {
-  name: string;
-  percentage: number;
-}
+const skills = [
+  "Java",
+  "Spring Boot",
+  "React.js",
+  "Next.js",
+  "Node.js",
+  "Docker",
+  "MongoDB",
+  "MySQL",
+  "GitHub",
+  "TailwindCSS",
+  "Kubernetes",
+  "Postman",
+];
 
-interface SkillCategory {
-  id: string;
-  label: string;
-  icon: React.ReactNode;
-  color: string;
-  glowColor: string;
-  skills: Skill[];
-}
-
-export default function Skills() {
-  const categories: SkillCategory[] = [
-    {
-      id: "languages",
-      label: "Languages",
-      icon: <Code2 className="w-5 h-5" />,
-      color: "from-neon-blue to-cyan-500",
-      glowColor: "rgba(6, 182, 212, 0.15)",
-      skills: [
-        { name: "Java", percentage: 90 },
-        { name: "C/C++", percentage: 75 },
-        { name: "JavaScript", percentage: 85 },
-        { name: "SQL", percentage: 85 },
-      ],
-    },
-    {
-      id: "backend",
-      label: "Backend",
-      icon: <Server className="w-5 h-5" />,
-      color: "from-neon-purple to-indigo-500",
-      glowColor: "rgba(168, 85, 247, 0.15)",
-      skills: [
-        { name: "Spring Boot", percentage: 90 },
-        { name: "Spring Framework", percentage: 85 },
-        { name: "Node.js", percentage: 70 },
-        { name: "Express.js", percentage: 75 },
-      ],
-    },
-    {
-      id: "frontend",
-      label: "Frontend",
-      icon: <Layout className="w-5 h-5" />,
-      color: "from-neon-pink to-fuchsia-500",
-      glowColor: "rgba(236, 72, 153, 0.15)",
-      skills: [
-        { name: "React.js", percentage: 85 },
-        { name: "HTML & CSS", percentage: 90 },
-        { name: "TailwindCSS", percentage: 90 },
-      ],
-    },
-    {
-      id: "databases",
-      label: "Databases",
-      icon: <Database className="w-5 h-5" />,
-      color: "from-emerald-500 to-teal-500",
-      glowColor: "rgba(16, 185, 129, 0.15)",
-      skills: [
-        { name: "MySQL", percentage: 85 },
-        { name: "MongoDB", percentage: 75 },
-      ],
-    },
-    {
-      id: "devops",
-      label: "DevOps & Tools",
-      icon: <Settings className="w-5 h-5" />,
-      color: "from-orange-500 to-amber-500",
-      glowColor: "rgba(249, 115, 22, 0.15)",
-      skills: [
-        { name: "Git & GitHub", percentage: 85 },
-        { name: "Docker", percentage: 80 },
-        { name: "Kubernetes", percentage: 65 },
-        { name: "Postman", percentage: 90 },
-        { name: "Jira", percentage: 80 },
-      ],
-    },
-  ];
-
-  // SVG parameters for circular progress bar inside category cards
-  const radius = 12;
-  const strokeWidth = 2.5;
-  const circumference = 2 * Math.PI * radius; // ~75.4
-
+export default function SkillsOrbit() {
   return (
-    <section id="skills" className="relative py-32 overflow-hidden bg-black/20">
-      <div className="absolute inset-0 grid-mesh opacity-10 pointer-events-none" />
+    <section
+      id="skills"
+      className="relative min-h-screen overflow-hidden bg-[#030303] flex items-center justify-center px-6 py-32"
+    >
+      {/* ================= BACKGROUND ================= */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.12),transparent_40%)]" />
 
-      {/* Floating abstract glowing blobs */}
-      <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-neon-blue/5 rounded-full blur-3xl pointer-events-none select-none" />
-      <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-neon-purple/5 rounded-full blur-3xl pointer-events-none select-none" />
+      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:5rem_5rem]" />
 
-      <div className="max-w-6xl w-full mx-auto px-6 relative z-10">
-        
-        {/* Section Heading */}
-        <div className="flex flex-col mb-20 text-left">
-          <span className="text-xs font-bold uppercase tracking-widest text-neon-purple font-orbitron">
-            // SKILLSET
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold font-orbitron text-white mt-1 tracking-tight">
-            ENGINEERING TECH INVENTORY
-          </h2>
-          <div className="h-[2px] w-20 bg-gradient-to-r from-neon-purple to-neon-blue mt-3" />
-        </div>
+      {/* Glow Effects */}
+      <div className="absolute top-10 left-10 w-[400px] h-[400px] bg-cyan-500/10 blur-[140px] rounded-full" />
+      <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-fuchsia-500/10 blur-[140px] rounded-full" />
 
-        {/* 5-Card Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {categories.map((cat, index) => {
-            const isLarge = cat.id === "devops" || cat.id === "backend";
+      {/* Floating particles */}
+      <div className="absolute inset-0 overflow-hidden">
+        {[...Array(30)].map((_, i) => (
+          <motion.span
+            key={i}
+            animate={{
+              y: [0, -30, 0],
+              opacity: [0.3, 1, 0.3],
+            }}
+            transition={{
+              repeat: Infinity,
+              duration: 4 + i * 0.3,
+            }}
+            className="absolute w-1 h-1 bg-cyan-400 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center">
+        {/* ================= HEADING ================= */}
+        <motion.div
+          initial={{ opacity: 0, y: 70 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9 }}
+          viewport={{ once: true }}
+          className="relative mb-24 text-center"
+        >
+          {/* Glass Heading Box */}
+          <div className="relative px-10 py-8 rounded-[32px] border border-white/10 bg-white/[0.04] backdrop-blur-2xl shadow-[0_0_80px_rgba(59,130,246,0.12)] overflow-hidden">
+            {/* Animated Glow */}
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-fuchsia-500/10 to-violet-500/10 animate-pulse" />
+
+            {/* Top shine */}
+            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+
+            <p className="relative text-cyan-400 uppercase tracking-[0.45em] text-sm font-semibold mb-4">
+              FUTURISTIC TECH STACK
+            </p>
+
+            <h2 className="relative text-5xl md:text-7xl font-black text-white tracking-tight">
+              SKILLS
+            </h2>
+
+            <p className="relative mt-5 text-neutral-400 max-w-xl mx-auto text-sm md:text-base">
+              Technologies and tools I use to engineer scalable,
+              high-performance, and modern digital experiences.
+            </p>
+          </div>
+        </motion.div>
+
+        {/* ================= ORBIT SYSTEM ================= */}
+        <div className="relative w-[750px] h-[750px] flex items-center justify-center">
+          {/* Orbit Rings */}
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{
+              repeat: Infinity,
+              duration: 45,
+              ease: "linear",
+            }}
+            className="absolute w-[650px] h-[650px] border border-cyan-500/10 rounded-full"
+          />
+
+          <motion.div
+            animate={{ rotate: -360 }}
+            transition={{
+              repeat: Infinity,
+              duration: 35,
+              ease: "linear",
+            }}
+            className="absolute w-[500px] h-[500px] border border-fuchsia-500/10 rounded-full"
+          />
+
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{
+              repeat: Infinity,
+              duration: 25,
+              ease: "linear",
+            }}
+            className="absolute w-[350px] h-[350px] border border-violet-500/10 rounded-full"
+          />
+
+          {/* ================= CENTER CORE ================= */}
+          <motion.div
+            whileHover={{
+              scale: 1.05,
+            }}
+            className="absolute z-30 w-52 h-52 rounded-full border border-white/10 bg-white/[0.05] backdrop-blur-3xl flex items-center justify-center overflow-hidden shadow-[0_0_80px_rgba(59,130,246,0.18)]"
+          >
+            {/* Inner Glow */}
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-fuchsia-500/10" />
+
+            {/* Pulse Ring */}
+            <motion.div
+              animate={{
+                scale: [1, 1.12, 1],
+                opacity: [0.4, 0.1, 0.4],
+              }}
+              transition={{
+                repeat: Infinity,
+                duration: 3,
+              }}
+              className="absolute inset-0 border border-cyan-400/20 rounded-full"
+            />
+
+            <div className="relative text-center">
+              <h3 className="text-5xl font-black text-white tracking-wider">
+                TECH
+              </h3>
+
+              <p className="mt-2 text-cyan-400 tracking-[0.35em] text-xs uppercase">
+                Orbit System
+              </p>
+            </div>
+          </motion.div>
+
+          {/* ================= SKILLS ================= */}
+          {skills.map((skill, index) => {
+            const angle = (index / skills.length) * 360;
+
+            const radius =
+              index % 3 === 0
+                ? 320
+                : index % 2 === 0
+                ? 240
+                : 170;
 
             return (
               <motion.div
-                key={cat.id}
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
-                className={`relative flex flex-col justify-between h-full bg-[#0a0a0c]/60 border border-white/10 hover:border-white/20 rounded-2xl p-6 shadow-xl backdrop-blur-md overflow-hidden select-none group transition-all duration-300 hover:-translate-y-1.5 ${
-                  isLarge ? "md:col-span-2 lg:col-span-1" : ""
-                }`}
-                style={
-                  {
-                    "--glow-color": cat.glowColor,
-                  } as React.CSSProperties
-                }
+                key={skill}
+                className="absolute"
+                style={{
+                  transform: `rotate(${angle}deg) translate(${radius}px) rotate(-${angle}deg)`,
+                }}
               >
-                {/* Spot-Glow border light on card hover */}
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_var(--x,50%)_var(--y,50%),var(--glow-color),transparent_75%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                {/* Rope */}
+                <div className="absolute left-1/2 -top-24 w-[2px] h-24 -translate-x-1/2 overflow-hidden">
+                  {/* Rope base */}
+                  <div className="absolute inset-0 bg-white/10" />
 
-                {/* Card Title Header */}
-                <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-5">
-                  <div className="flex items-center space-x-3">
-                    <div className={`p-2.5 rounded-xl bg-white/5 border border-white/5 bg-gradient-to-r ${cat.color} bg-clip-text text-transparent group-hover:scale-105 transition-transform duration-300`}>
-                      <span className="text-white block">{cat.icon}</span>
-                    </div>
-                    <h3 className="text-sm font-bold font-orbitron text-white uppercase tracking-wider">
-                      {cat.label}
-                    </h3>
+                  {/* Animated Light */}
+                  <motion.div
+                    animate={{
+                      y: ["-100%", "100%"],
+                    }}
+                    transition={{
+                      repeat: Infinity,
+                      duration: 2,
+                      ease: "linear",
+                    }}
+                    className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-400 to-transparent blur-[1px]"
+                  />
+                </div>
+
+                {/* Hanging Orb */}
+                <motion.div
+                  whileHover={{
+                    scale: 1.12,
+                    rotateY: 12,
+                    rotateX: 12,
+                  }}
+                  animate={{
+                    y: [0, -12, 0],
+                    rotate: [-1, 1, -1],
+                  }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 4 + index * 0.2,
+                    ease: "easeInOut",
+                  }}
+                  className="group relative"
+                  style={{
+                    transformStyle: "preserve-3d",
+                  }}
+                >
+                  {/* Glow */}
+                  <div className="absolute inset-0 rounded-full bg-cyan-500/20 blur-3xl opacity-60 group-hover:opacity-100 transition duration-500" />
+
+                  {/* Main Glass Orb */}
+                  <div className="relative w-32 h-32 rounded-full border border-white/10 bg-white/[0.06] backdrop-blur-3xl flex items-center justify-center overflow-hidden shadow-[0_0_50px_rgba(59,130,246,0.15)]">
+                    {/* Gradient Border */}
+                    <div className="absolute inset-[1px] rounded-full border border-cyan-400/20" />
+
+                    {/* Reflection */}
+                    <div className="absolute top-4 left-5 w-16 h-5 bg-white/20 blur-md rotate-[-20deg]" />
+
+                    {/* Animated Glow Ring */}
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{
+                        repeat: Infinity,
+                        duration: 8,
+                        ease: "linear",
+                      }}
+                      className="absolute inset-2 rounded-full border border-dashed border-cyan-400/20"
+                    />
+
+                    {/* Skill Text */}
+                    <span className="relative z-10 text-white font-semibold text-sm text-center px-3">
+                      {skill}
+                    </span>
                   </div>
-                </div>
-
-                {/* Skills inside Category Card */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow">
-                  {cat.skills.map((skill) => {
-                    const strokeDashoffset = circumference - (skill.percentage / 100) * circumference;
-
-                    return (
-                      <div
-                        key={skill.name}
-                        className="bg-white/5 border border-white/5 rounded-xl p-3 flex items-center justify-between relative group/skill overflow-hidden transition-all hover:bg-white/10"
-                      >
-                        <span className="text-xs font-bold text-neutral-200 group-hover/skill:text-white transition-colors">
-                          {skill.name}
-                        </span>
-
-                        {/* Circular SVG progress */}
-                        <div className="relative shrink-0 flex items-center justify-center w-8 h-8 bg-neutral-900/60 rounded-full border border-white/5">
-                          <svg className="w-7 h-7 transform -rotate-90">
-                            <circle
-                              className="text-neutral-800"
-                              strokeWidth={strokeWidth}
-                              stroke="currentColor"
-                              fill="transparent"
-                              r={radius}
-                              cx="14"
-                              cy="14"
-                            />
-                            <motion.circle
-                              strokeWidth={strokeWidth}
-                              stroke="url(#skill-circle-grad)"
-                              strokeLinecap="round"
-                              fill="transparent"
-                              r={radius}
-                              cx="14"
-                              cy="14"
-                              strokeDasharray={circumference}
-                              initial={{ strokeDashoffset: circumference }}
-                              whileInView={{ strokeDashoffset }}
-                              viewport={{ once: true }}
-                              transition={{ duration: 1.0, ease: "easeOut", delay: 0.2 }}
-                            />
-                          </svg>
-                          <span className="absolute text-[7px] font-extrabold font-orbitron text-neutral-300">
-                            {skill.percentage}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Hidden definitions for multi-gradients */}
-                <svg className="w-0 h-0 absolute">
-                  <defs>
-                    <linearGradient id="skill-circle-grad" x1="1" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#06b6d4" />
-                      <stop offset="100%" stopColor="#a855f7" />
-                    </linearGradient>
-                  </defs>
-                </svg>
+                </motion.div>
               </motion.div>
             );
           })}
         </div>
-
       </div>
     </section>
   );
