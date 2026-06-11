@@ -55,8 +55,8 @@ export default function Navbar() {
       <header className="fixed top-0 left-0 w-full z-40 px-4 md:px-8 py-4 transition-all duration-300">
         <nav
           className={`mx-auto max-w-6xl flex items-center justify-between rounded-full px-6 py-2.5 transition-all duration-300 ${isScrolled
-              ? "bg-[#09090b]/80 border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.8)] backdrop-blur-md max-w-4xl py-2"
-              : "bg-transparent border border-transparent py-4"
+            ? "bg-[#09090b]/80 border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.8)] backdrop-blur-md max-w-4xl py-2"
+            : "bg-transparent border border-transparent py-4"
             }`}
         >
           {/* Logo Section */}

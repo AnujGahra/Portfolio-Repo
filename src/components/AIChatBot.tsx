@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { MessageSquare, X, Send, Bot, ShieldCheck } from "lucide-react";
 
 interface Message {
@@ -36,6 +36,27 @@ export default function AIChatBot() {
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const { scrollY } = useScroll();
+  const [visible, setVisible] = useState(false);
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    if (latest > 150 || isOpen) {
+      setVisible(true);
+    } else {
+      setVisible(false);
+    }
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      setVisible(true);
+    } else {
+      if (typeof window !== "undefined" && window.scrollY <= 150) {
+        setVisible(false);
+      }
+    }
+  }, [isOpen]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -82,103 +103,111 @@ export default function AIChatBot() {
 
   return (
     <div className="fixed bottom-6 right-6 z-40 font-sans">
-      {/* Toggle Button */}
-      <motion.button
-        onClick={() => setIsOpen(!isOpen)}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 bg-gradient-to-r from-neon-blue to-neon-purple text-black rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.4)] cursor-pointer relative"
-      >
-        <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-neon-blue to-neon-purple blur opacity-35 animate-pulse" />
-        {isOpen ? <X className="w-6 h-6 text-black relative z-10" /> : <MessageSquare className="w-6 h-6 text-black relative z-10" />}
-      </motion.button>
-
-      {/* Chat Window */}
       <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85, y: 50 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: 50 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="absolute bottom-16 right-0 w-[350px] sm:w-[400px] h-[500px] rounded-2xl border border-white/10 bg-[#09090b]/95 shadow-2xl backdrop-blur-md overflow-hidden flex flex-col"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between bg-black/40 px-4 py-3 border-b border-white/10">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-neon-blue" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold text-white font-orbitron tracking-wide">ANUJ_KUMAR.EXE AI</h3>
-                  <div className="flex items-center space-x-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-[9px] text-neutral-400">Agent online</span>
-                  </div>
-                </div>
-              </div>
-              <ShieldCheck className="w-4 h-4 text-neutral-500" />
-            </div>
+        {visible && (
+          <>
+            {/* Toggle Button */}
+            <motion.button
+              onClick={() => setIsOpen(!isOpen)}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.8, filter: "blur(8px)", y: 20 }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", y: 0 }}
+              exit={{ opacity: 0, scale: 0.8, filter: "blur(8px)", y: 20 }}
+              transition={{ duration: 0.3 }}
+              className="w-14 h-14 bg-gradient-to-r from-neon-blue to-neon-purple text-black rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.4)] cursor-pointer relative"
+            >
+              <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-neon-blue to-neon-purple blur opacity-35 animate-pulse" />
+              {isOpen ? <X className="w-6 h-6 text-black relative z-10" /> : <MessageSquare className="w-6 h-6 text-black relative z-10" />}
+            </motion.button>
 
-            {/* Messages body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
-              {messages.map((msg, i) => (
-                <div key={i} className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs ${
-                      msg.sender === "user"
-                        ? "bg-gradient-to-r from-neon-blue/20 to-neon-purple/20 border border-neon-blue/20 text-white rounded-br-none"
-                        : "bg-white/5 border border-white/10 text-neutral-200 rounded-bl-none"
-                    } whitespace-pre-line leading-relaxed`}
-                  >
-                    {msg.text}
-                  </div>
-                </div>
-              ))}
-
-              {isTyping && (
-                <div className="flex justify-start">
-                  <div className="bg-white/5 border border-white/10 text-neutral-400 rounded-2xl rounded-bl-none px-4 py-3 text-xs flex items-center space-x-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-bounce" style={{ animationDelay: "300ms" }} />
-                  </div>
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Suggestions */}
-            <div className="px-4 py-2 flex flex-wrap gap-1.5 border-t border-white/5 bg-black/20">
-              {SUGGESTIONS.map((sug) => (
-                <button
-                  key={sug.key}
-                  onClick={() => handleSend(sug.label.slice(3))}
-                  className="text-[10px] text-neutral-400 bg-white/5 border border-white/5 hover:border-white/20 hover:text-white px-2 py-1 rounded-full transition-all cursor-pointer"
-                >
-                  {sug.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Input Footer */}
-            <div className="p-3 border-t border-white/10 bg-black/40 flex items-center space-x-2">
-              <input
-                type="text"
-                placeholder="Ask about skills, code, or portfolio..."
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend(inputValue)}
-                className="flex-1 bg-[#121214] border border-white/5 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 outline-none focus:border-neon-blue/40"
-              />
-              <button
-                onClick={() => handleSend(inputValue)}
-                className="p-2 bg-gradient-to-r from-neon-blue to-neon-purple rounded-xl text-black cursor-pointer hover:opacity-95 transition-opacity"
+            {/* Chat Window */}
+            {isOpen && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.85, y: 50 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.85, y: 50 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                className="absolute bottom-16 right-0 w-[350px] sm:w-[400px] h-[500px] rounded-2xl border border-white/10 bg-[#09090b]/95 shadow-2xl backdrop-blur-md overflow-hidden flex flex-col"
               >
-                <Send className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </motion.div>
+                {/* Header */}
+                <div className="flex items-center justify-between bg-black/40 px-4 py-3 border-b border-white/10">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="w-8 h-8 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center">
+                      <Bot className="w-4 h-4 text-neon-blue" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-bold text-white font-orbitron tracking-wide">ANUJ_KUMAR.EXE AI</h3>
+                      <div className="flex items-center space-x-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                        <span className="text-[9px] text-neutral-400">Agent online</span>
+                      </div>
+                    </div>
+                  </div>
+                  <ShieldCheck className="w-4 h-4 text-neutral-500" />
+                </div>
+
+                {/* Messages body */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
+                  {messages.map((msg, i) => (
+                    <div key={i} className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs ${
+                          msg.sender === "user"
+                            ? "bg-gradient-to-r from-neon-blue/20 to-neon-purple/20 border border-neon-blue/20 text-white rounded-br-none"
+                            : "bg-white/5 border border-white/10 text-neutral-200 rounded-bl-none"
+                        } whitespace-pre-line leading-relaxed`}
+                      >
+                        {msg.text}
+                      </div>
+                    </div>
+                  ))}
+
+                  {isTyping && (
+                    <div className="flex justify-start">
+                      <div className="bg-white/5 border border-white/10 text-neutral-400 rounded-2xl rounded-bl-none px-4 py-3 text-xs flex items-center space-x-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-bounce" style={{ animationDelay: "0ms" }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-bounce" style={{ animationDelay: "150ms" }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-bounce" style={{ animationDelay: "300ms" }} />
+                      </div>
+                    </div>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Quick Suggestions */}
+                <div className="px-4 py-2 flex flex-wrap gap-1.5 border-t border-white/5 bg-black/20">
+                  {SUGGESTIONS.map((sug) => (
+                    <button
+                      key={sug.key}
+                      onClick={() => handleSend(sug.label.slice(3))}
+                      className="text-[10px] text-neutral-400 bg-white/5 border border-white/5 hover:border-white/20 hover:text-white px-2 py-1 rounded-full transition-all cursor-pointer"
+                    >
+                      {sug.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Input Footer */}
+                <div className="p-3 border-t border-white/10 bg-black/40 flex items-center space-x-2">
+                  <input
+                    type="text"
+                    placeholder="Ask about skills, code, or portfolio..."
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSend(inputValue)}
+                    className="flex-1 bg-[#121214] border border-white/5 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 outline-none focus:border-neon-blue/40"
+                  />
+                  <button
+                    onClick={() => handleSend(inputValue)}
+                    className="p-2 bg-gradient-to-r from-neon-blue to-neon-purple rounded-xl text-black cursor-pointer hover:opacity-95 transition-opacity"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </>
         )}
       </AnimatePresence>
     </div>

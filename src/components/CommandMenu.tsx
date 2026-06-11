@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { Search, Folder, Zap, Compass, Copy, ArrowRight, CornerDownLeft, Award } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -20,6 +20,17 @@ export default function CommandMenu() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const { scrollY } = useScroll();
+  const [visible, setVisible] = useState(false);
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    if (latest > 150) {
+      setVisible(true);
+    } else {
+      setVisible(false);
+    }
+  });
 
   const commands: CommandItem[] = [
     {
@@ -187,17 +198,27 @@ export default function CommandMenu() {
 
   return (
     <>
-      <div className="fixed bottom-6 left-6 z-30 hidden md:block">
-        <button
-          onClick={() => setIsOpen(true)}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/5 bg-[#09090b]/40 backdrop-blur-md text-[10px] text-neutral-400 font-medium hover:border-white/10 hover:text-white transition-all shadow-[0_0_10px_rgba(0,0,0,0.5)]"
-        >
-          <span>Press</span>
-          <kbd className="px-1.5 py-0.5 rounded border border-neutral-700 bg-neutral-900 text-neutral-300">⌘</kbd>
-          <kbd className="px-1.5 py-0.5 rounded border border-neutral-700 bg-neutral-900 text-neutral-300">K</kbd>
-          <span>to search</span>
-        </button>
-      </div>
+      <AnimatePresence>
+        {visible && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, filter: "blur(8px)", y: 20 }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)", y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, filter: "blur(8px)", y: 20 }}
+            transition={{ duration: 0.3 }}
+            className="fixed bottom-6 left-6 z-30 hidden md:block"
+          >
+            <button
+              onClick={() => setIsOpen(true)}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/5 bg-[#09090b]/40 backdrop-blur-md text-[10px] text-neutral-400 font-medium hover:border-white/10 hover:text-white transition-all shadow-[0_0_10px_rgba(0,0,0,0.5)]"
+            >
+              <span>Press</span>
+              <kbd className="px-1.5 py-0.5 rounded border border-neutral-700 bg-neutral-900 text-neutral-300">⌘</kbd>
+              <kbd className="px-1.5 py-0.5 rounded border border-neutral-700 bg-neutral-900 text-neutral-300">K</kbd>
+              <span>to search</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isOpen && (

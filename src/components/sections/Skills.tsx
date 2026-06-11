@@ -11,10 +11,12 @@ const skills = [
   "Docker",
   "MongoDB",
   "MySQL",
-  "GitHub",
+  // "GitHub",
   "TailwindCSS",
   "Kubernetes",
-  "Postman",
+  // "Postman",
+  "C++",
+  "JavaScript"
 ];
 
 export default function SkillsOrbit() {
